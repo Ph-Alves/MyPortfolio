@@ -1,0 +1,105 @@
+/* Layout: tela inicial (bio com prévias) → mapa em tela cheia com HUD flutuante → contato. Ilha flutuante troca tema e seção. Escalas: espaço 4/8/12/16/24/32/48/64/96, raio 10/16/24/32. */
+:root {
+  --bg: #0a0c0f;
+  --surface: #12161b;
+  --surface2: #1a1f26;
+  --ink: #e6e9ec;
+  --muted: #9aa5b0;
+  --line: #262d35;
+  --accent: #ff6a00;
+  --on-accent: #0a0c0f;
+  --display: "Chakra Petch", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --label: "IBM Plex Mono", ui-monospace, monospace;
+  --upper: uppercase;
+  --ds: 1;
+  --ls: 0.12em;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --pill: 999px;
+  --bw: 1px;
+  --shadow: none;
+  --pop: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --glass: rgba(16, 19, 24, 0.86);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+[data-skin="pixel"] {
+  --bg: #eef3e4;
+  --surface: #fff;
+  --surface2: #f7f3dc;
+  --ink: #1a1c2c;
+  --muted: #4b5068;
+  --line: #1a1c2c;
+  --accent: #c83232;
+  --on-accent: #fff;
+  --display: "Press Start 2P", ui-monospace, monospace;
+  --body: "Pixelify Sans", system-ui, sans-serif;
+  --label: "Press Start 2P", ui-monospace, monospace;
+  --upper: none;
+  --ds: 0.56;
+  --ls: 0;
+  --r-sm: 0;
+  --r-md: 0;
+  --r-lg: 0;
+  --r-xl: 0;
+  --pill: 0;
+  --bw: 3px;
+  --shadow: none;
+  --pop: 6px 6px 0 #1a1c2c;
+  --glass: #fff;
+  color-scheme: light;
+}
+[data-skin="tinta"] {
+  --bg: #efe6d2;
+  --surface: #f7f1e3;
+  --surface2: #e9dfc8;
+  --ink: #1c1a17;
+  --muted: #5a5246;
+  --line: #cbbd9f;
+  --accent: #a3221a;
+  --on-accent: #fff;
+  --display: "Shippori Mincho", Georgia, serif;
+  --body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --label: "Shippori Mincho", Georgia, serif;
+  --upper: none;
+  --ds: 1;
+  --ls: 0.06em;
+  --shadow: none;
+  --pop: 0 24px 60px rgba(60, 45, 20, 0.22);
+  --glass: rgba(247, 241, 227, 0.92);
+  color-scheme: light;
+}
+[data-skin="runas"] {
+  --bg: #0d1418;
+  --surface: #131d22;
+  --surface2: #1b2830;
+  --ink: #e8eef0;
+  --muted: #9fb3bb;
+  --line: #2f434c;
+  --accent: #d4a74f;
+  --on-accent: #0d1418;
+  --display: "Cinzel", Georgia, serif;
+  --body: "Alegreya Sans", system-ui, sans-serif;
+  --label: "Cinzel", Georgia, serif;
+  --upper: uppercase;
+  --ds: 0.92;
+  --ls: 0.14em;
+  --shadow: none;
+  --pop: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --glass: rgba(15, 23, 27, 0.9);
+  color-scheme: dark;
+}

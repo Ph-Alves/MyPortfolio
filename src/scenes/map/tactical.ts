@@ -16,7 +16,7 @@ function rrect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   c.closePath();
 }
 export function drawTactical(f: SceneFrame): void {
-  const { ctx: c, width: W, height: H, dpr: d, time: t, points: P, selected: sel, still } = f;
+  const { ctx: c, width: W, height: H, dpr: d, time: t, points: P, selected: sel, still, words } = f;
   c.fillStyle = "#0a0c0f";
   c.fillRect(0, 0, W, H);
   c.lineWidth = d;
@@ -54,10 +54,11 @@ export function drawTactical(f: SceneFrame): void {
   c.font = `${10 * d}px 'IBM Plex Mono',monospace`;
   (
     [
-      ["SETOR 07", 0.88, 0.8],
-      ["RIO", 0.02, 0.57],
-    ] as [string, number, number][]
+      [words.sector, 0.97, 0.8, "right"],
+      [words.river, 0.02, 0.57, "left"],
+    ] as [string, number, number, CanvasTextAlign][]
   ).forEach((s) => {
+    c.textAlign = s[3];
     c.fillText(s[0], s[1] * W, s[2] * H);
   });
   const b = P[0];
@@ -84,7 +85,7 @@ export function drawTactical(f: SceneFrame): void {
   c.fillStyle = "#ff6a00";
   c.font = `600 ${10 * d}px 'IBM Plex Mono',monospace`;
   c.textAlign = "center";
-  c.fillText("VOCÊ ESTÁ AQUI", b[0] * d, (b[1] - 34) * d);
+  c.fillText(words.here, b[0] * d, (b[1] - 34) * d);
   c.textAlign = "start";
   const a = t / 900;
   c.strokeStyle = "#ff6a00";

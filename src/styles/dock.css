@@ -3,6 +3,48 @@
   top: var(--s4);
   right: var(--s4);
   z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+.langsw {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  padding: 4px;
+  border-radius: var(--pill);
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow);
+}
+.langsw button {
+  height: 100%;
+  min-width: 40px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  color: var(--muted);
+  font: 700 0.8125rem/1 var(--body);
+  letter-spacing: 0.06em;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.25s var(--spring);
+}
+.langsw button:hover {
+  color: var(--ink);
+}
+.langsw button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-skin="pixel"] .langsw,
+[data-skin="pixel"] .langsw button {
+  border-radius: 0;
 }
 .dock-main {
   display: flex;
@@ -134,4 +176,14 @@
   border: 0;
   border-top: 1px solid var(--line);
   margin: var(--s2) var(--s3);
+}
+/* Em telas estreitas o nome do tema sai, para a ilha não cobrir o botão de voltar. */
+@media (max-width: 380px) {
+  #dock-name {
+    display: none;
+  }
+  .dock-main {
+    gap: var(--s2);
+    padding-right: var(--s3);
+  }
 }

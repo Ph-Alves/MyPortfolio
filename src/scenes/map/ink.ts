@@ -102,12 +102,12 @@ export function drawInk(f: SceneFrame): void {
   c.setLineDash([10 * d, 8 * d]);
   const AP: number[] = [];
   LOCATIONS.forEach((l, i) => {
-    if (l.app) AP.push(i);
+    if (l.isProject) AP.push(i);
   });
   line(AP);
   line([0, 4]);
   LOCATIONS.forEach((l, i) => {
-    if (i && !l.app) line([0, i]);
+    if (i && !l.isProject) line([0, i]);
   });
   c.setLineDash([]);
   GRASS.forEach((g) => {

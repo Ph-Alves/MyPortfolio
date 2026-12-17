@@ -78,13 +78,13 @@ export function drawRunes(f: SceneFrame): void {
     );
   curve(base, [C[0], C[1] + 8 * d], W / 2, H * 0.75, 1.2 * d, "rgba(212,167,79,.35)");
   LOCATIONS.forEach((l, i) => {
-    if (!l.app) return;
+    if (!l.isProject) return;
     const p = P[i];
     curve(C, p, (C[0] + p[0]) / 2, Math.min(C[1], p[1]) - H * 0.06, 4 * d, "#2a3940");
     curve(C, p, (C[0] + p[0]) / 2, Math.min(C[1], p[1]) - H * 0.06, d, "rgba(212,167,79,.4)");
   });
   LOCATIONS.forEach((l, i) => {
-    if (l.app || !i) return;
+    if (l.isProject || !i) return;
     const p = P[i];
     const s = [W / 2, H * 0.86];
     curve(s, p, p[0], H * 0.98, 3.5 * d, "#2a3940");

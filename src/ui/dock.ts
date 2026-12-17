@@ -1,6 +1,7 @@
 import { SKINS, THEMES, isSkin, type Skin } from "../data/themes";
+import { onLangChange, t } from "../i18n/i18n";
 import { byId, centerOf, el } from "../lib/dom";
-import { onSkinChange, switchSkin } from "../theme/theme";
+import { currentSkin, onSkinChange, switchSkin } from "../theme/theme";
 import { openDestination } from "./destinations";
 
 /** A ilha flutuante: troca de tema e navegação. */
@@ -11,15 +12,13 @@ const ICONS = {
   contato: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
 };
 
-const NAV: { id: keyof typeof ICONS; title: string; sub: string }[] = [
-  { id: "inicio", title: "Início", sub: "Apresentação" },
-  { id: "mapa", title: "Mapa", sub: "Projetos e mais" },
-  { id: "contato", title: "Contato", sub: "E-mail e redes" },
-];
+type NavId = keyof typeof ICONS;
+const NAV: NavId[] = ["inicio", "mapa", "contato"];
 
 const dock = byId("dock");
 const toggle = byId("dock-btn");
 const popover = byId("dock-pop");
+const skins = byId("skin-opts");
 
 export function isDockOpen(): boolean {
   return !popover.hidden;
@@ -44,11 +43,11 @@ function skinOption(skin: Skin, index: number): HTMLElement {
   button.dataset.setSkin = skin;
   button.style.setProperty("--i", String(index));
   paintSwatch(swatch, skin);
-  button.append(swatch, caption(THEMES[skin].name, THEMES[skin].game));
+  button.append(swatch, caption(t().themes[skin].name, THEMES[skin].game));
   return button;
 }
 
-function navOption({ id, title, sub }: (typeof NAV)[number], index: number): HTMLElement {
+function navOption(id: NavId, index: number): HTMLElement {
   let option: HTMLElement;
   if (id === "contato") {
     const button = el("button", "opt");
@@ -62,7 +61,7 @@ function navOption({ id, title, sub }: (typeof NAV)[number], index: number): HTM
   }
   option.style.setProperty("--i", String(SKINS.length + index));
   option.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg></span>`;
-  option.append(caption(title, sub));
+  option.append(caption(...t().nav[id]));
   option.addEventListener("click", () => setOpen(false));
   return option;
 }
@@ -77,11 +76,21 @@ function setOpen(open: boolean): void {
   popover.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
 }
 
-export function initDock(): void {
-  const skins = byId("skin-opts");
-  skins.append(...SKINS.map(skinOption));
-  byId("nav-opts").append(...NAV.map(navOption));
+function showSkin(skin: Skin): void {
+  paintSwatch(byId("dock-sw"), skin);
+  byId("dock-name").textContent = t().themes[skin].name;
+  for (const option of skins.querySelectorAll<HTMLElement>("[data-set-skin]")) {
+    option.setAttribute("aria-pressed", String(option.dataset.setSkin === skin));
+  }
+}
 
+function render(): void {
+  skins.replaceChildren(...SKINS.map(skinOption));
+  byId("nav-opts").replaceChildren(...NAV.map(navOption));
+  showSkin(currentSkin());
+}
+
+export function initDock(): void {
   toggle.addEventListener("click", () => setOpen(!isDockOpen()));
   skins.addEventListener("click", (e) => {
     const skin = (e.target as Element).closest<HTMLElement>("[data-set-skin]")?.dataset.setSkin;
@@ -98,11 +107,6 @@ export function initDock(): void {
     toggle.focus();
   });
 
-  onSkinChange((skin) => {
-    paintSwatch(byId("dock-sw"), skin);
-    byId("dock-name").textContent = THEMES[skin].name;
-    for (const option of skins.querySelectorAll<HTMLElement>("[data-set-skin]")) {
-      option.setAttribute("aria-pressed", String(option.dataset.setSkin === skin));
-    }
-  });
+  onSkinChange(showSkin);
+  onLangChange(render);
 }

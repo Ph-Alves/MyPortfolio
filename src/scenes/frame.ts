@@ -14,6 +14,8 @@ export interface SceneFrame {
   selected: number;
   /** Verdadeiro quando a pessoa pediu menos movimento. */
   still: boolean;
+  /** Palavras escritas dentro do cenário, no idioma atual. */
+  words: { here: string; sector: string; river: string };
 }
 
 export type MiniScene = (

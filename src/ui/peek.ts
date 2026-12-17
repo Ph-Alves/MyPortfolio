@@ -1,7 +1,7 @@
 import { POSTS } from "../data/content";
-import type { Destination } from "../data/locations";
-import { PROJECTS } from "../data/projects";
-import { SKINS, THEMES, type Skin } from "../data/themes";
+import { PROJECTS, shotUrl, type ProjectId } from "../data/projects";
+import { THEMES, isSkin, type Skin } from "../data/themes";
+import { onLangChange, t } from "../i18n/i18n";
 import { byId, centerOf, el, prefersReducedMotion } from "../lib/dom";
 import type { MiniScene } from "../scenes/frame";
 import { miniInk } from "../scenes/mini/ink";
@@ -35,21 +35,14 @@ const MINI: Record<Skin, MiniScene> = {
   runas: miniRunes,
 };
 
-const SAMPLE = `<pre class="m-code"><i>struct</i> ReceitaRow: View {
-  <i>let</i> prato: Prato
-  <i>var</i> body: some View {
-    Label(prato.nome,
-      systemImage: "fork.knife")
-  }
-}</pre>`;
-
 const peek = byId("peek");
 const media = byId("peek-media");
+const canHover = matchMedia("(hover: hover)").matches;
 let animationId = 0;
 
 function renderPosts(target: HTMLElement): void {
   const list = el("ul", "m-list");
-  list.append(...POSTS.slice(0, 5).map(([title]) => el("li", null, title)));
+  list.append(...POSTS.slice(0, 5).map(({ title }) => el("li", null, title)));
   target.append(list);
 }
 
@@ -66,7 +59,7 @@ function renderTheme(skin: Skin, target: HTMLElement): void {
     canvas.height = MEDIA_HEIGHT * dpr;
   }
   target.classList.add("cv");
-  target.append(canvas, el("span", "mtag", `Tema ${THEMES[skin].name}`));
+  target.append(canvas, el("span", "mtag", `${t().ui.theme} ${t().themes[skin].name}`));
 
   const draw = (time: number): void => MINI[skin](ctx, canvas.width, canvas.height, dpr, time);
   if (prefersReducedMotion()) {
@@ -80,49 +73,36 @@ function renderTheme(skin: Skin, target: HTMLElement): void {
   tick(performance.now());
 }
 
-function projectHot(id: string): Hot {
-  const project = PROJECTS[id];
-  return {
-    title: project.title,
-    text: `${project.sub}. Clique pra ver telas e detalhes.`,
-    render: (target) => {
-      const image = el("img");
-      image.src = project.shots?.[0].src ?? "";
-      image.alt = "";
-      target.append(image);
-    },
-    click: () => openDestination(`item:${id}`),
-  };
+function isProject(id: string): id is ProjectId {
+  return id in PROJECTS;
 }
 
-function pageHot(title: string, text: string, render: Hot["render"], destination: Destination): Hot {
-  return { title, text, render, click: () => openDestination(destination) };
+/** Palavras destacadas da apresentação: um tema, um projeto ou o Medium. */
+function hotFor(id: string): Hot {
+  const { ui, themes, projects } = t();
+  if (isSkin(id)) {
+    return {
+      title: THEMES[id].game,
+      text: ui.peekTheme.replace("{n}", themes[id].name),
+      render: (target) => renderTheme(id, target),
+      click: (word) => switchSkin(id, ...centerOf(word)),
+    };
+  }
+  if (isProject(id)) {
+    return {
+      title: PROJECTS[id].title,
+      text: ui.peekProject.replace("{sub}", projects[id].sub),
+      render: (target) => {
+        const image = el("img");
+        image.src = shotUrl(id, 0);
+        image.alt = "";
+        target.append(image);
+      },
+      click: () => openDestination(`item:${id}`),
+    };
+  }
+  return { title: "Medium", text: ui.peekPosts, render: renderPosts, click: () => openDestination("posts") };
 }
-
-function themeHot(skin: Skin): Hot {
-  return {
-    title: THEMES[skin].game,
-    text: `Clique pra trocar pro tema ${THEMES[skin].name}.`,
-    render: (target) => renderTheme(skin, target),
-    click: (word) => switchSkin(skin, ...centerOf(word)),
-  };
-}
-
-const HOTS: Record<string, Hot> = {
-  swiftui: {
-    title: "SwiftUI",
-    text: "Minha stack principal. Clique pra abrir o mapa.",
-    render: (target) => {
-      target.innerHTML = SAMPLE;
-    },
-    click: () => {
-      location.hash = "mapa";
-    },
-  },
-  medium: pageHot("Medium", "Seis artigos. Clique pra ver todos.", renderPosts, "posts"),
-  ...Object.fromEntries(Object.keys(PROJECTS).map((id) => [id, projectHot(id)])),
-  ...Object.fromEntries(SKINS.map((skin) => [skin, themeHot(skin)])),
-};
 
 function move(x: number, y: number): void {
   const height = peek.offsetHeight || 270;
@@ -148,21 +128,41 @@ export function hidePeek(): void {
   peek.classList.remove("on");
 }
 
-export function initPeek(): void {
-  const canHover = matchMedia("(hover: hover)").matches;
-  document.querySelectorAll<HTMLElement>("[data-hot]").forEach((word, i) => {
-    const hot = HOTS[word.dataset.hot ?? ""];
-    word.style.setProperty("--i", String(i));
-    if (canHover) {
-      word.addEventListener("pointerenter", (e) => show(hot, e.clientX, e.clientY));
-      word.addEventListener("pointermove", (e) => move(e.clientX, e.clientY));
-      word.addEventListener("pointerleave", hidePeek);
-    }
-    word.addEventListener("click", () => {
-      hidePeek();
-      hot.click(word);
-    });
+function hotWord(id: string, index: number): HTMLButtonElement {
+  const hot = hotFor(id);
+  const word = el("button", "hot", hot.title);
+  word.type = "button";
+  word.dataset.hot = id;
+  word.style.setProperty("--i", String(index));
+  if (canHover) {
+    word.addEventListener("pointerenter", (e) => show(hot, e.clientX, e.clientY));
+    word.addEventListener("pointermove", (e) => move(e.clientX, e.clientY));
+    word.addEventListener("pointerleave", hidePeek);
+  }
+  word.addEventListener("click", () => {
+    hidePeek();
+    hot.click(word);
   });
+  return word;
+}
+
+/** Monta a apresentação trocando cada `{id}` por uma palavra destacada. */
+function renderBio(): void {
+  hidePeek();
+  const bio = byId("bio");
+  const [start, ...rest] = t().ui.bio.split("{");
+  bio.replaceChildren(start);
+  rest.forEach((part, i) => {
+    const [, id, punctuation, text] = /^(\w+)\}([.,]?)(.*)$/s.exec(part)!;
+    // A pontuação fica presa à palavra para não cair sozinha na linha de baixo.
+    const group = el("span", "nw");
+    group.append(hotWord(id, i), punctuation);
+    bio.append(group, text);
+  });
+}
+
+export function initPeek(): void {
+  onLangChange(renderBio);
   addEventListener("scroll", hidePeek, { passive: true });
   onBeforeDetailOpen(hidePeek);
 }

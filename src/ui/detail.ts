@@ -1,8 +1,12 @@
 import { EASE, animate, byId, el, prefersReducedMotion } from "../lib/dom";
-import type { Row } from "../data/content";
-import type { Screenshot } from "../data/projects";
+import type { Row } from "../i18n/dictionary";
 
 /** A janela de detalhes: sabe se montar, abrir e fechar, mas não conhece o conteúdo do site. */
+
+export interface Screenshot {
+  src: string;
+  alt: string;
+}
 
 export interface DetailLink {
   label: string;

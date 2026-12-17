@@ -7,6 +7,7 @@ Portfólio de Paulo Henrique, iOS Engineer em Brasília. Em vez de uma lista de 
 - **Apresentação** com palavras destacadas que mostram prévias dos apps e dos temas ao passar o mouse.
 - **Mapa** com 11 lugares, navegável por clique, toque ou teclado.
 - **Detalhes** de cada projeto: telas, destaques, papel no time, stack e links.
+- **Português e inglês**, com troca na hora e o idioma do navegador como padrão na primeira visita.
 - **Quatro temas**, cada um com cores, fontes, cursor e cenário próprios:
 
 | Tema | Inspiração | Mapa |
@@ -46,7 +47,8 @@ index.html          marcação da página
 public/img/         telas dos apps, como <projeto>-<n>.webp
 src/
   main.ts           ponto de entrada
-  data/             textos, projetos, lugares do mapa, temas e contatos
+  data/             o que não muda com o idioma: links, stack, posições no mapa, cores e contatos
+  i18n/             todos os textos, em pt.ts e en.ts
   ui/               ilha de navegação, janela de detalhes e prévias
   map/              navegação do mapa, posição dos rótulos e vila pixel
   scenes/           desenhos em canvas (map/ no mapa, mini/ nas prévias)
@@ -57,8 +59,9 @@ src/
 
 ## Como editar o conteúdo
 
-- **Novo projeto:** adicione em `src/data/projects.ts`, ponha as telas em `public/img/` e crie o lugar dele em `src/data/locations.ts`.
-- **Artigos, estudos e ficha pessoal:** `src/data/content.ts`.
+- **Textos:** `src/i18n/pt.ts` e `src/i18n/en.ts`. Os dois seguem o tipo de `src/i18n/dictionary.ts`, então o build falha se faltar uma tradução.
+- **Novo projeto:** adicione em `src/data/projects.ts` e `src/data/locations.ts`, ponha as telas em `public/img/` e escreva os textos nos dois dicionários.
+- **Artigos:** título e link em `src/data/content.ts`; o assunto de cada um fica nos dicionários.
 - **E-mail e redes:** `src/data/profile.ts`. Os links de GitHub e LinkedIn da apresentação ficam no `index.html`.
 
 ## Créditos

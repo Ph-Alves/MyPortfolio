@@ -1,5 +1,7 @@
-import { LOCATIONS } from "../data/locations";
-import { THEMES } from "../data/themes";
+import { LOCATIONS, type Location } from "../data/locations";
+import { PROJECTS } from "../data/projects";
+import type { Skin } from "../data/themes";
+import { onLangChange, t } from "../i18n/i18n";
 import {
   EASE,
   animate,
@@ -17,13 +19,22 @@ import { isDetailOpen } from "../ui/detail";
 import { openDestination } from "../ui/destinations";
 import { isDockOpen } from "../ui/dock";
 import { hidePeek } from "../ui/peek";
-import { spreadLabels, type MapNode, type Viewport } from "./layout";
-import { VILLAGE_HEIGHT, VILLAGE_WIDTH, drawVillage, facing, isMoving, onVillage, step } from "./village";
+import { isTall, spreadLabels, type MapNode, type Viewport } from "./layout";
+import {
+  TILE,
+  drawVillage,
+  facing,
+  isMoving,
+  onVillage,
+  setVillageTall,
+  step,
+  villageHouses,
+  villageSize,
+} from "./village";
 
 type View = "inicio" | "mapa";
 type Direction = [dx: number, dy: number];
 
-const TILE = 8;
 const HOLD_MS = 170;
 const MIN_FRAME_MS = 15;
 
@@ -67,6 +78,12 @@ const nodes: MapNode[] = LOCATIONS.map((location, i) => {
   return { location, button, point: [0, 0] };
 });
 
+/** Projetos usam o próprio título; os outros lugares mudam de nome conforme o tema. */
+function placeName({ id }: Location, skin: Skin): string {
+  const place = t().places[id];
+  return "names" in place ? place.names[skin] : PROJECTS[id as keyof typeof PROJECTS].title;
+}
+
 const isPixel = (): boolean => currentSkin() === "pixel";
 
 /* ---------- posição e tamanho ---------- */
@@ -74,17 +91,17 @@ const isPixel = (): boolean => currentSkin() === "pixel";
 function layout(): void {
   const skin = currentSkin();
   for (const { location, button } of nodes) {
-    button.querySelector("em")!.textContent = location.n[skin];
-    button.querySelector("small")!.textContent = location.sub;
+    button.querySelector("em")!.textContent = placeName(location, skin);
+    button.querySelector("small")!.textContent = t().places[location.id].sub;
     button.classList.remove("flip");
   }
   if (isPixel()) {
     const fontSize = Math.max(6, Math.min(9, village.scale * 2.1));
     stage.style.setProperty("--pxf", `${fontSize.toFixed(1)}px`);
-    for (const node of nodes) {
-      const { hx, hy } = node.location;
-      node.point = [village.x + (hx + 1.5) * TILE * village.scale, village.y + hy * TILE * village.scale];
-    }
+    const tile = TILE * village.scale;
+    villageHouses().forEach(([column, row], i) => {
+      nodes[i].point = [village.x + (column + 1.5) * tile, village.y + row * tile];
+    });
   } else if (viewport.width) {
     spreadLabels(nodes, viewport);
   }
@@ -101,21 +118,25 @@ function placeLabels(): void {
 
 function resize(): void {
   const { width, height } = stage.getBoundingClientRect();
-  const top = isPixel() ? 84 : 96;
+  const top = !isPixel() ? 96 : isTall({ ...viewport, width, height }) ? 108 : 84;
   const bottom = byId("hudb").offsetHeight + 40;
   Object.assign(viewport, { width, height, top, bottom });
   dpr = devicePixelRatio || 1;
   mapCanvas.width = Math.round(width * dpr);
   mapCanvas.height = Math.round(height * dpr);
 
+  setVillageTall(isTall(viewport));
+  const size = villageSize();
+  villageCanvas.width = size.width;
+  villageCanvas.height = size.height;
   const available = height - top - bottom + 20;
-  const scale = Math.min((width - 32) / VILLAGE_WIDTH, available / VILLAGE_HEIGHT);
+  const scale = Math.min((width - 32) / size.width, available / size.height);
   village.scale = scale;
-  village.x = (width - VILLAGE_WIDTH * scale) / 2;
-  village.y = top - 12 + (available - VILLAGE_HEIGHT * scale) / 2;
+  village.x = (width - size.width * scale) / 2;
+  village.y = top - 12 + (available - size.height * scale) / 2;
   Object.assign(villageCanvas.style, {
-    width: `${VILLAGE_WIDTH * scale}px`,
-    height: `${VILLAGE_HEIGHT * scale}px`,
+    width: `${size.width * scale}px`,
+    height: `${size.height * scale}px`,
     left: `${village.x}px`,
     top: `${village.y}px`,
   });
@@ -144,6 +165,7 @@ function draw(time = performance.now()): void {
     points: nodes.map((node) => node.point),
     selected,
     still,
+    words: t().ui,
   });
 }
 
@@ -165,8 +187,8 @@ function startLoop(): void {
 function updateMessage(): void {
   const skin = currentSkin();
   const place = isPixel() ? facing() : LOCATIONS[selected];
-  title.textContent = place ? `${isPixel() ? "▲ " : ""}${place.n[skin]}` : "Vila do Ph";
-  summary.textContent = place ? place.s : THEMES[skin].words.idle;
+  title.textContent = place ? `${isPixel() ? "▲ " : ""}${placeName(place, skin)}` : t().ui.village;
+  summary.textContent = place ? t().places[place.id].summary : t().themes[skin].idle;
   enterButton.disabled = !place;
 
   const key = place?.id ?? "idle";
@@ -336,12 +358,19 @@ export function initMap(): void {
   onSkinChange((skin) => {
     mapCanvas.style.display = skin === "pixel" ? "none" : "block";
     villageCanvas.style.display = skin === "pixel" ? "block" : "none";
-    byId("m-hint").textContent = THEMES[skin].words.hint;
-    enterButton.textContent = THEMES[skin].words.go;
-    lastMessage = "";
-    if (view === "mapa") refresh();
-    else updateMessage();
+    updateTexts();
   });
+  onLangChange(updateTexts);
+}
+
+/** Reescreve os textos do mapa quando o tema ou o idioma muda. */
+function updateTexts(): void {
+  const { hint, go } = t().themes[currentSkin()];
+  byId("m-hint").textContent = hint;
+  enterButton.textContent = go;
+  lastMessage = "";
+  if (view === "mapa") refresh();
+  else updateMessage();
 }
 
 /** Abre a tela pedida na URL e liga o desenho. Chamar depois que o tema foi aplicado. */

@@ -1,61 +1,70 @@
-import { CAREER, HIGHLIGHTS, POSTS, SHEET, SKILLS, STUDIES } from "../data/content";
+import { POSTS, SKILLS } from "../data/content";
 import type { Destination } from "../data/locations";
 import { GITHUB, LINKEDIN, MAIL, MEDIUM } from "../data/profile";
-import { PROJECTS } from "../data/projects";
-import { THEMES } from "../data/themes";
+import { PROJECTS, shotUrl, type ProjectId } from "../data/projects";
+import { t } from "../i18n/i18n";
 import { SPRING, animate } from "../lib/dom";
 import { currentSkin } from "../theme/theme";
 import { openDetail } from "./detail";
 
-function openProject(id: string): void {
-  const project = PROJECTS[id];
+function openProject(id: ProjectId): void {
+  const { title, stack, links } = PROJECTS[id];
+  const { shots, ...text } = t().projects[id];
   openDetail({
-    status: project.status,
-    title: project.title,
-    sub: project.sub,
-    about: project.about,
-    highlights: project.high,
-    role: project.role,
-    stack: project.stack,
-    shots: project.shots,
-    links: project.links?.map(([label, target]) => ({ label, target })),
+    ...text,
+    title,
+    stack,
+    shots: shots.length ? shots.map((alt, i) => ({ src: shotUrl(id, i), alt })) : undefined,
+    links: links.map(({ kind, url }) => ({ label: t().links[kind], target: url })),
   });
 }
 
 function openPosts(): void {
+  const { headings, postTopics, ui } = t();
+  const [status, title, sub] = headings.posts;
   openDetail({
-    status: "Escritos",
-    title: "Artigos no Medium",
-    sub: "Textos técnicos e sobre carreira, em português.",
-    groups: [{ items: POSTS.map(([title, text, slug]) => ({ title, text, target: `${MEDIUM}/${slug}` })) }],
-    links: [{ label: "Ver perfil no Medium", target: MEDIUM }],
+    status,
+    title,
+    sub,
+    groups: [
+      {
+        items: POSTS.map((post, i) => ({
+          title: post.title,
+          text: postTopics[i],
+          target: `${MEDIUM}/${post.slug}`,
+        })),
+      },
+    ],
+    links: [{ label: ui.viewMedium, target: MEDIUM }],
   });
 }
 
 function openStudies(): void {
+  const { headings, studies } = t();
+  const [status, title, sub] = headings.studies;
   openDetail({
-    status: "Estudos",
-    title: "Repos de aprendizado",
-    sub: "Onde eu testo frameworks, arquitetura e outras linguagens antes de levar pros apps.",
-    groups: STUDIES.map(([title, repos]) => ({
-      title,
+    status,
+    title,
+    sub,
+    groups: studies.map(([group, repos]) => ({
+      title: group,
       items: repos.map(([name, text]) => ({ title: name, text, target: `${GITHUB}/${name}` })),
     })),
   });
 }
 
 function openSheet(): void {
+  const { ui, themes, highlights, career, sheet } = t();
   openDetail({
-    status: THEMES[currentSkin()].words.sheet,
+    status: themes[currentSkin()].sheet,
     title: "Paulo Henrique",
-    sub: "Ph, iOS Engineer em Brasília",
-    about:
-      "iOS Engineer com seis apps publicados na App Store, de apps pessoais feitos sozinho a projetos em equipe de cinco pessoas. Gosto de apps nativos bem acabados, com arquitetura limpa, testes e acessibilidade desde o começo. Estudei Engenharia de Software na UCB e passei pelo Apple Developer Academy.",
-    highlights: HIGHLIGHTS,
+    sub: ui.sheetSub,
+    about: ui.sheetAbout,
+    highlights,
     stack: SKILLS,
     sheets: [
-      { title: "Trajetória", rows: CAREER },
-      { title: "Ficha", rows: SHEET },
+      { title: ui.career, rows: career },
+      { title: ui.profile, rows: sheet },
     ],
   });
 }
@@ -63,7 +72,7 @@ function openSheet(): void {
 async function copyMail(button: HTMLButtonElement): Promise<void> {
   try {
     await navigator.clipboard.writeText(MAIL);
-    button.textContent = "Copiado ✓";
+    button.textContent = t().ui.copied;
     animate(button, [{ transform: "scale(1.1)" }, { transform: "scale(1)" }], {
       duration: 300,
       easing: SPRING,
@@ -75,13 +84,15 @@ async function copyMail(button: HTMLButtonElement): Promise<void> {
 }
 
 function openContact(): void {
+  const { headings, ui } = t();
+  const [status, title] = headings.contact;
   openDetail({
-    status: "Contato",
-    title: "Meus contatos",
+    status,
+    title,
     about: MAIL,
     links: [
-      { label: "E-mail", target: `mailto:${MAIL}` },
-      { label: "Copiar e-mail", target: (button) => void copyMail(button) },
+      { label: ui.mail, target: `mailto:${MAIL}` },
+      { label: ui.copyMail, target: (button) => void copyMail(button) },
       { label: "LinkedIn", target: LINKEDIN },
       { label: "GitHub", target: GITHUB },
       { label: "Medium", target: MEDIUM },
@@ -97,6 +108,6 @@ const PAGES = {
 };
 
 export function openDestination(destination: Destination): void {
-  if (destination.startsWith("item:")) openProject(destination.slice("item:".length));
+  if (destination.startsWith("item:")) openProject(destination.slice("item:".length) as ProjectId);
   else PAGES[destination as keyof typeof PAGES]();
 }

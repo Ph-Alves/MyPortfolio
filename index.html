@@ -24,12 +24,17 @@
   </head>
   <body>
     <div class="dock" id="dock">
+      <div class="langsw" role="group" data-i18n-aria="langLabel" aria-label="Idioma">
+        <button type="button" class="press" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" class="press" data-lang="en" aria-pressed="false">EN</button>
+      </div>
       <button
         type="button"
         class="dock-main press"
         id="dock-btn"
         aria-expanded="false"
         aria-controls="dock-pop"
+        data-i18n-aria="dockLabel"
         aria-label="Trocar tema e navegar"
       >
         <span class="sw" id="dock-sw"></span><span id="dock-name">Tático</span>
@@ -38,12 +43,12 @@
         </svg>
       </button>
       <div class="dock-pop box" id="dock-pop" hidden>
-        <p class="lab">Tema</p>
-        <div role="group" aria-label="Tema" id="skin-opts"></div>
+        <p class="lab" data-i18n="theme">Tema</p>
+        <div role="group" data-i18n-aria="theme" aria-label="Tema" id="skin-opts"></div>
         <hr />
-        <p class="lab">Ir para</p>
+        <p class="lab" data-i18n="goTo">Ir para</p>
         <div id="nav-opts"></div>
-        <p class="credit">
+        <p class="credit" data-i18n="credit">
           Temas inspirados em The Division, Pokémon, Ghost of Tsushima e God of War Ragnarök. Arte original
           feita em código.
         </p>
@@ -54,36 +59,14 @@
       <section class="intro view" id="inicio" aria-labelledby="bio">
         <div class="wrap intro-grid">
           <div class="intro-copy">
-            <p class="lab">Paulo Henrique <span aria-hidden="true">·</span> iOS Engineer</p>
-            <h1 class="bio" id="bio">
-              Sou o Ph, iOS Engineer em Brasília. Escrevo apps em
-              <button type="button" class="hot" data-hot="swiftui">SwiftUI</button> e já publiquei o
-              <span class="nw"><button type="button" class="hot" data-hot="decasa">De Casa!</button>,</span> o
-              <button type="button" class="hot" data-hot="finhab">FinHab</button> e o
-              <span class="nw"><button type="button" class="hot" data-hot="traddy">Traddy</button>.</span> No
-              Apple Developer Academy fiz o
-              <span class="nw"
-                ><button type="button" class="hot" data-hot="eyesearch">EyeSearch</button>,</span
-              >
-              o <button type="button" class="hot" data-hot="moody">Moody</button> e o
-              <span class="nw"
-                ><button type="button" class="hot" data-hot="selfmaxxing">Selfmaxxing</button>.</span
-              >
-              Escrevo no
-              <span class="nw"><button type="button" class="hot" data-hot="medium">Medium</button>,</span> e
-              os jogos que mais me marcaram,
-              <span class="nw"
-                ><button type="button" class="hot" data-hot="tatico">The Division</button>,</span
-              >
-              <span class="nw"><button type="button" class="hot" data-hot="pixel">Pokémon</button>,</span>
-              <button type="button" class="hot" data-hot="tinta">Ghost of Tsushima</button> e
-              <span class="nw"
-                ><button type="button" class="hot" data-hot="runas">God of War Ragnarök</button>,</span
-              >
-              viraram os temas deste site.
-            </h1>
+            <p class="lab">
+              Paulo Henrique <span aria-hidden="true">·</span> <span data-i18n="role">iOS Engineer</span>
+            </p>
+            <h1 class="bio" id="bio"></h1>
             <div class="cta">
-              <a class="btn main" href="#mapa">Ver mapa <span aria-hidden="true">↓</span></a>
+              <a class="btn main" href="#mapa"
+                ><span data-i18n="viewMap">Ver mapa</span> <span aria-hidden="true">↓</span></a
+              >
               <a class="btn" href="https://github.com/Ph-Alves" target="_blank" rel="noopener">GitHub</a>
               <a
                 class="btn"
@@ -93,7 +76,9 @@
                 >LinkedIn</a
               >
             </div>
-            <p class="hint">Passe o mouse nas palavras destacadas. Clique num jogo pra trocar o tema.</p>
+            <p class="hint" data-i18n="hint">
+              Passe o mouse nas palavras destacadas. Clique num jogo pra trocar o tema.
+            </p>
           </div>
         </div>
       </section>
@@ -102,19 +87,23 @@
         <div class="cap"><b id="peek-t"></b><span id="peek-s"></span></div>
       </div>
 
-      <section class="mapview view" id="mapa" aria-label="Mapa do portfólio" hidden>
+      <section class="mapview view" id="mapa" data-i18n-aria="mapLabel" aria-label="Mapa do portfólio" hidden>
         <div class="stage" id="stage" tabindex="-1">
           <canvas id="mapc" aria-hidden="true"></canvas>
           <canvas id="village" width="240" height="104" aria-hidden="true"></canvas>
         </div>
-        <a class="back press" href="#inicio"><b>Ph.</b><span>Início</span></a>
+        <a class="back press" href="#inicio"><b>Ph.</b><span data-i18n="home">Início</span></a>
         <div class="hudb" id="hudb">
           <div class="padwrap">
-            <div class="pad" role="group" aria-label="Direcional">
-              <button type="button" data-d="up" aria-label="Andar pra cima">▲</button
-              ><button type="button" data-d="left" aria-label="Andar pra esquerda">◀</button
-              ><button type="button" data-d="down" aria-label="Andar pra baixo">▼</button
-              ><button type="button" data-d="right" aria-label="Andar pra direita">▶</button>
+            <div class="pad" role="group" data-i18n-aria="padLabel" aria-label="Direcional">
+              <button type="button" data-d="up" data-i18n-aria="up" aria-label="Andar pra cima">▲</button
+              ><button type="button" data-d="left" data-i18n-aria="left" aria-label="Andar pra esquerda">
+                ◀</button
+              ><button type="button" data-d="down" data-i18n-aria="down" aria-label="Andar pra baixo">
+                ▼</button
+              ><button type="button" data-d="right" data-i18n-aria="right" aria-label="Andar pra direita">
+                ▶
+              </button>
             </div>
           </div>
           <div class="g-msg box" aria-live="polite">
@@ -136,29 +125,52 @@
             <h2 id="d-title"></h2>
             <p class="d-sub" id="d-sub"></p>
           </div>
-          <button type="button" class="x press" id="d-close" aria-label="Fechar">✕</button>
+          <button type="button" class="x press" id="d-close" data-i18n-aria="close" aria-label="Fechar">
+            ✕
+          </button>
         </div>
         <div id="d-galwrap">
           <div class="gal-head" id="gal-head">
             <div class="gal-nav">
-              <button type="button" class="press" id="g-prev" aria-label="Tela anterior">←</button
-              ><button type="button" class="press" id="g-next" aria-label="Próxima tela">→</button>
+              <button
+                type="button"
+                class="press"
+                id="g-prev"
+                data-i18n-aria="prev"
+                aria-label="Tela anterior"
+              >
+                ←</button
+              ><button
+                type="button"
+                class="press"
+                id="g-next"
+                data-i18n-aria="next"
+                aria-label="Próxima tela"
+              >
+                →
+              </button>
             </div>
           </div>
-          <ul class="gallery" id="gallery" tabindex="0" aria-label="Telas do app"></ul>
+          <ul
+            class="gallery"
+            id="gallery"
+            tabindex="0"
+            data-i18n-aria="gallery"
+            aria-label="Telas do app"
+          ></ul>
         </div>
         <div class="d-grid">
           <div id="b-main">
-            <h3 class="lab">Sobre</h3>
+            <h3 class="lab" data-i18n="about">Sobre</h3>
             <p id="d-about"></p>
             <div id="b-high">
-              <h3 class="lab">Destaques</h3>
+              <h3 class="lab" data-i18n="highlights">Destaques</h3>
               <ul id="d-high"></ul>
             </div>
           </div>
           <div id="b-side">
             <div id="b-role">
-              <h3 class="lab">Meu papel</h3>
+              <h3 class="lab" data-i18n="myRole">Meu papel</h3>
               <p id="d-role"></p>
             </div>
             <div id="b-stack">

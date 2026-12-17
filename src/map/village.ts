@@ -1,46 +1,63 @@
 import { LOCATIONS, type Location } from "../data/locations";
 import { BIRD, TRAINER, drawSprite, fillPixels } from "../scenes/sprites";
 
-export const VILLAGE_WIDTH = 240;
-export const VILLAGE_HEIGHT = 104;
-
 let listeners: { onEnter: (location: Location) => void; onArrive: () => void } = {
   onEnter: () => {},
   onArrive: () => {},
 };
 
 /* Grade: 0 grama, 1 caminho, 2 árvore, 3 casa, 4 água, 5 porta. */
-const GW = 30;
-const GH = 13;
-const grid: number[][] = [];
-const doors: Record<string, Location> = {};
-for (let y = 0; y < GH; y++) {
-  grid.push([]);
-  for (let x = 0; x < GW; x++) grid[y].push(x === 0 || y === 0 || x === GW - 1 || y === GH - 1 ? 2 : 0);
+type Cell = [column: number, row: number];
+
+interface Plan {
+  columns: number;
+  rows: number;
+  /** Ruas: linhas horizontais e colunas verticais. */
+  streets: { rows: number[]; columns: number[] };
+  pond: { from: Cell; to: Cell };
+  trees: Cell[];
+  houses: Cell[];
+  start: Cell;
 }
-for (let x = 1; x < GW - 1; x++) {
-  grid[5][x] = 1;
-  grid[11][x] = 1;
-}
-for (let y = 5; y < 12; y++) {
-  [1, 8, 15, 22].forEach((x) => {
-    grid[y][x] = 1;
-  });
-}
-for (let y = 6; y < 8; y++) for (let x = 2; x < 7; x++) grid[y][x] = 4;
-[
-  [7, 7],
-  [14, 7],
-  [21, 7],
-  [28, 7],
-].forEach((p) => {
-  grid[p[1]][p[0]] = 2;
+
+/** Em tela alta as casas ficam em três colunas, com os projetos primeiro. */
+const TALL_ORDER = [...LOCATIONS.filter((l) => l.isProject), ...LOCATIONS.filter((l) => !l.isProject)];
+const TALL_HOUSES = LOCATIONS.map((l): Cell => {
+  const i = TALL_ORDER.indexOf(l);
+  return [3 + (i % 3) * 6, 2 + Math.floor(i / 3) * 6];
 });
-LOCATIONS.forEach((l) => {
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) grid[l.hy + j][l.hx + i] = 3;
-  grid[l.hy + 2][l.hx + 1] = 5;
-  doors[`${l.hx + 1},${l.hy + 2}`] = l;
-});
+
+const WIDE: Plan = {
+  columns: 30,
+  rows: 13,
+  streets: { rows: [5, 11], columns: [1, 8, 15, 22] },
+  pond: { from: [2, 6], to: [6, 7] },
+  trees: [
+    [7, 7],
+    [14, 7],
+    [21, 7],
+    [28, 7],
+  ],
+  houses: LOCATIONS.map((l) => l.house),
+  start: [15, 5],
+};
+
+const TALL: Plan = {
+  columns: 20,
+  rows: 25,
+  streets: { rows: [5, 11, 17, 23], columns: [1, 7, 13] },
+  pond: { from: [14, 21], to: [17, 22] },
+  trees: TALL_HOUSES.map(([x, y]) => [x + 3, y + 2]),
+  houses: TALL_HOUSES,
+  start: [7, 5],
+};
+
+export const TILE = 8;
+
+let plan = WIDE;
+let grid: number[][] = [];
+let doors: Record<string, Location> = {};
+
 const PL = {
   x: 15,
   y: 5,
@@ -54,6 +71,48 @@ const PL = {
   by: 5,
   hop: 0,
 };
+function build(): void {
+  const { columns, rows, streets, pond, trees, houses, start } = plan;
+  const isEdge = (x: number, y: number): boolean => x === 0 || y === 0 || x === columns - 1 || y === rows - 1;
+  grid = Array.from({ length: rows }, (_r, y) =>
+    Array.from({ length: columns }, (_c, x) => (isEdge(x, y) ? 2 : 0)),
+  );
+  doors = {};
+  for (const y of streets.rows) for (let x = 1; x < columns - 1; x++) grid[y][x] = 1;
+  for (const x of streets.columns)
+    for (let y = streets.rows[0]; y <= streets.rows.at(-1)!; y++) grid[y][x] = 1;
+  for (let y = pond.from[1]; y <= pond.to[1]; y++) {
+    for (let x = pond.from[0]; x <= pond.to[0]; x++) grid[y][x] = 4;
+  }
+  for (const [x, y] of trees) grid[y][x] = 2;
+  houses.forEach(([x, y], i) => {
+    for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) grid[y + j][x + k] = 3;
+    grid[y + 2][x + 1] = 5;
+    doors[`${x + 1},${y + 2}`] = LOCATIONS[i];
+  });
+  const [x, y] = start;
+  Object.assign(PL, { x, y, fx: x, fy: y, from: [x, y], bx: x - 1, by: y, moving: false });
+}
+build();
+
+/** Troca a planta da vila quando a tela muda de proporção. O personagem volta ao início. */
+export function setVillageTall(tall: boolean): void {
+  const next = tall ? TALL : WIDE;
+  if (next === plan) return;
+  plan = next;
+  build();
+}
+
+/** Tamanho da vila em pixels do desenho. */
+export function villageSize(): { width: number; height: number } {
+  return { width: plan.columns * TILE, height: plan.rows * TILE };
+}
+
+/** Coluna e linha da casa de cada lugar, na ordem de LOCATIONS. */
+export function villageHouses(): Cell[] {
+  return plan.houses;
+}
+
 export function step(dx: number, dy: number): void {
   if (PL.moving) return;
   const nx = PL.x + dx;
@@ -89,9 +148,9 @@ function arrive() {
 export function facing(): Location | null {
   return doors[`${PL.x},${PL.y - 1}`] || null;
 }
-function house(c: CanvasRenderingContext2D, l: Location) {
-  const X = l.hx * 8;
-  const Y = l.hy * 8;
+function house(c: CanvasRenderingContext2D, l: Location, [column, row]: Cell) {
+  const X = column * TILE;
+  const Y = row * TILE;
   const K = "#1a1c2c";
   fillPixels(c, K, X + 1, Y, 22, 1);
   fillPixels(c, l.roof, X + 1, Y + 1, 22, 9);
@@ -120,17 +179,18 @@ function house(c: CanvasRenderingContext2D, l: Location) {
 }
 export function drawVillage(c: CanvasRenderingContext2D, t: number, still: boolean): void {
   const F = Math.floor(t / 500) % 2;
+  const { width, height } = villageSize();
   if (PL.moving) {
     const k = still ? 1 : Math.min(1, (t - PL.t0) / 150);
     PL.fx = PL.from[0] + (PL.x - PL.from[0]) * k;
     PL.fy = PL.from[1] + (PL.y - PL.from[1]) * k;
     if (k >= 1) arrive();
   }
-  fillPixels(c, "#7ac35a", 0, 0, VILLAGE_WIDTH, VILLAGE_HEIGHT);
-  for (let y = 0; y < VILLAGE_HEIGHT; y++)
-    for (let x = 0; x < VILLAGE_WIDTH; x++) if ((x * 7 + y * 13) % 11 === 0) fillPixels(c, "#68b04b", x, y);
-  for (let gy = 0; gy < GH; gy++)
-    for (let gx = 0; gx < GW; gx++) {
+  fillPixels(c, "#7ac35a", 0, 0, width, height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) if ((x * 7 + y * 13) % 11 === 0) fillPixels(c, "#68b04b", x, y);
+  for (let gy = 0; gy < plan.rows; gy++)
+    for (let gx = 0; gx < plan.columns; gx++) {
       const g = grid[gy][gx];
       const X = gx * 8;
       const Y = gy * 8;
@@ -150,8 +210,8 @@ export function drawVillage(c: CanvasRenderingContext2D, t: number, still: boole
         fillPixels(c, "#7a4a2a", X + 3, Y + 6, 2, 2);
       }
     }
-  LOCATIONS.forEach((l) => {
-    house(c, l);
+  plan.houses.forEach((cell, i) => {
+    house(c, LOCATIONS[i], cell);
   });
   const bump = !still && t - PL.hop < 160 ? (PL.flip ? 1 : -1) : 0;
   const hop = PL.moving && !still ? -Math.round(Math.sin(Math.min(1, (t - PL.t0) / 150) * Math.PI) * 2) : 0;

@@ -12,7 +12,7 @@
   gap: var(--s5);
 }
 .intro-copy {
-  grid-column: 1 / span 9;
+  grid-column: 1 / span 10;
 }
 @media (max-width: 900px) {
   .intro-copy {
@@ -45,7 +45,7 @@
   animation: rise 0.7s var(--ease) backwards 0.05s;
 }
 .bio {
-  font: 400 clamp(1.25rem, min(2.5vw, 4.2vh) + 0.35rem, 2.25rem)/1.45 var(--body);
+  font: 400 clamp(1.125rem, min(2.2vw, 3.4vh) + 0.3rem, 2.125rem)/1.45 var(--body);
   margin: 0 0 var(--s6);
   text-wrap: pretty;
   animation: rise 0.8s var(--ease) backwards 0.12s;
@@ -55,7 +55,7 @@
   font-weight: 600;
 }
 [data-skin="pixel"] .bio {
-  font-size: clamp(1.25rem, min(2.3vw, 4vh) + 0.3rem, 2rem);
+  font-size: clamp(1.125rem, min(2.1vw, 3.3vh) + 0.3rem, 1.9rem);
 }
 .nw {
   white-space: nowrap;
@@ -193,19 +193,6 @@
   font-size: 0.875rem;
   line-height: 1.4;
   margin-top: var(--s1);
-}
-.m-code {
-  margin: 0;
-  padding: var(--s4);
-  font:
-    500 0.75rem/1.55 "IBM Plex Mono",
-    monospace;
-  color: var(--ink);
-  white-space: pre;
-}
-.m-code i {
-  font-style: normal;
-  color: var(--accent);
 }
 .peek .media.cv {
   padding: 0;

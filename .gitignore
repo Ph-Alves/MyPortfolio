@@ -1,0 +1,31 @@
+# Dependências
+node_modules
+
+# Build
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+logs
+*.log
+
+# Testes e capturas
+coverage
+playwright-report
+test-results
+.playwright-mcp
+
+# Editor e sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.sw?
+.DS_Store
+.claude/settings.local.json

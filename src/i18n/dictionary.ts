@@ -22,10 +22,16 @@ export interface Dictionary {
     langLabel: string;
     dockLabel: string;
     theme: string;
-    goTo: string;
     credit: string;
     mapLabel: string;
-    home: string;
+    navLabel: string;
+    navHome: string;
+    navMap: string;
+    navContact: string;
+    valueTitle: string;
+    softTitle: string;
+    productTitle: string;
+    photoAlt: string;
     padLabel: string;
     up: string;
     left: string;
@@ -56,7 +62,6 @@ export interface Dictionary {
     copyMail: string;
     copied: string;
   };
-  nav: Record<"inicio" | "mapa" | "contato", [title: string, sub: string]>;
   headings: Record<"posts" | "studies" | "contact", Heading>;
   links: Record<LinkKind, string>;
   themes: Record<Skin, { name: string; hint: string; go: string; sheet: string; idle: string }>;
@@ -78,6 +83,8 @@ export interface Dictionary {
   postTopics: string[];
   studies: [group: string, repos: Row[]][];
   highlights: string[];
+  soft: string[];
+  product: string[];
   career: Row[];
   sheet: Row[];
 }

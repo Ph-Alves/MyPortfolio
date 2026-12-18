@@ -1,5 +1,6 @@
 import { EASE, animate, byId, el, prefersReducedMotion } from "../lib/dom";
 import type { Row } from "../i18n/dictionary";
+import { t } from "../i18n/i18n";
 
 /** A janela de detalhes: sabe se montar, abrir e fechar, mas não conhece o conteúdo do site. */
 
@@ -26,6 +27,11 @@ export interface DetailContent {
   sub?: string;
   about?: string;
   highlights?: string[];
+  /** Título do bloco de destaques. Sem ele, vale "Destaques". */
+  highlightsTitle?: string;
+  photo?: Screenshot;
+  soft?: { title: string; items: string[] };
+  product?: { title: string; items: string[] };
   role?: string;
   stack?: string[];
   shots?: Screenshot[];
@@ -138,14 +144,30 @@ function renderWide({ groups = [], sheets = [] }: DetailContent): void {
   }
 }
 
+function setChips(blockId: string, titleId: string, listId: string, chips: DetailContent["soft"]): void {
+  byId(titleId).textContent = chips?.title ?? "";
+  setList(blockId, listId, chips?.items);
+}
+
+function setPhoto(photo: Screenshot | undefined): void {
+  const image = byId<HTMLImageElement>("d-photo");
+  image.hidden = !photo;
+  image.src = photo?.src ?? "";
+  image.alt = photo?.alt ?? "";
+}
+
 export function openDetail(content: DetailContent): void {
-  const { about, highlights, role, stack, links, groups } = content;
+  const { about, highlights, role, stack, links, groups, soft, product } = content;
   byId("d-status").textContent = content.status;
   byId("d-title").textContent = content.title;
   byId("d-sub").textContent = content.sub ?? "";
 
   setText("b-main", "d-about", about);
   setList("b-high", "d-high", highlights);
+  byId("h-high").textContent = content.highlightsTitle ?? t().ui.highlights;
+  setPhoto(content.photo);
+  setChips("b-soft", "h-soft", "d-soft", soft);
+  setChips("b-prod", "h-prod", "d-prod", product);
   setText("b-role", "d-role", role);
   setList("b-stack", "d-stack", stack);
   renderGallery(content.shots);
@@ -155,7 +177,7 @@ export function openDetail(content: DetailContent): void {
   linksBlock.hidden = !links;
   linksBox.replaceChildren(...(links ?? []).map((l) => action(l.target, "btn press", l.label)));
   (groups ? wide : side).append(linksBlock);
-  side.hidden = !role && !stack && (!links || Boolean(groups));
+  side.hidden = !role && !stack && !soft && !product && (!links || Boolean(groups));
 
   show();
 }

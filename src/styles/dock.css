@@ -172,18 +172,98 @@
   font-size: 0.75rem;
   line-height: 1.4;
 }
-.dock-pop hr {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: var(--s2) var(--s3);
-}
-/* Em telas estreitas o nome do tema sai, para a ilha não cobrir o botão de voltar. */
-@media (max-width: 380px) {
+@media (max-width: 640px) {
   #dock-name {
     display: none;
   }
   .dock-main {
     gap: var(--s2);
-    padding-right: var(--s3);
+    padding: 0 var(--s3) 0 var(--s2);
+  }
+}
+@media (max-width: 420px) {
+  .langsw button {
+    min-width: 34px;
+    padding: 0 var(--s2);
+  }
+}
+.topnav {
+  position: fixed;
+  top: var(--s4);
+  left: var(--s4);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  padding: 4px 4px 4px var(--s4);
+  border-radius: var(--pill);
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow);
+}
+.topnav .brand {
+  margin-right: var(--s2);
+  font: 700 calc(1rem * var(--ds) + 0.2rem)/1 var(--display);
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.topnav .brand i {
+  font-style: normal;
+  color: var(--accent);
+}
+.topnav .nl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 100%;
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  color: var(--muted);
+  font: 600 0.875rem/1 var(--body);
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.25s var(--spring);
+}
+.topnav .nl svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.topnav .nl:hover {
+  color: var(--ink);
+}
+.topnav .nl[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-skin="pixel"] .topnav,
+[data-skin="pixel"] .topnav .nl {
+  border-radius: 0;
+}
+@media (max-width: 640px) {
+  .topnav {
+    padding: 4px;
+  }
+  .topnav .brand {
+    display: none;
+  }
+  .topnav .nl {
+    padding: 0 var(--s3);
+  }
+  .topnav .nl span {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .topnav .nl {
+    padding: 0 10px;
   }
 }

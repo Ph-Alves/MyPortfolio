@@ -5,9 +5,11 @@ import { initTheme } from "./theme/theme";
 import { initDetail } from "./ui/detail";
 import { initDock } from "./ui/dock";
 import { initPeek } from "./ui/peek";
+import { initTopnav } from "./ui/topnav";
 
 initDetail();
 initDock();
+initTopnav();
 initPeek();
 initMap();
 

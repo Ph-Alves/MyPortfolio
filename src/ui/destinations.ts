@@ -1,7 +1,7 @@
 import { POSTS, SKILLS } from "../data/content";
 import type { Destination } from "../data/locations";
 import { GITHUB, LINKEDIN, MAIL, MEDIUM } from "../data/profile";
-import { PROJECTS, shotUrl, type ProjectId } from "../data/projects";
+import { PROJECTS, assetUrl, shotUrl, type ProjectId } from "../data/projects";
 import { t } from "../i18n/i18n";
 import { SPRING, animate } from "../lib/dom";
 import { currentSkin } from "../theme/theme";
@@ -54,13 +54,17 @@ function openStudies(): void {
 }
 
 function openSheet(): void {
-  const { ui, themes, highlights, career, sheet } = t();
+  const { ui, themes, highlights, soft, product, career, sheet } = t();
   openDetail({
     status: themes[currentSkin()].sheet,
     title: "Paulo Henrique",
     sub: ui.sheetSub,
     about: ui.sheetAbout,
+    photo: { src: assetUrl("img/ph.webp"), alt: ui.photoAlt },
+    highlightsTitle: ui.valueTitle,
     highlights,
+    soft: { title: ui.softTitle, items: soft },
+    product: { title: ui.productTitle, items: product },
     stack: SKILLS,
     sheets: [
       { title: ui.career, rows: career },

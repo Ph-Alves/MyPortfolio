@@ -107,6 +107,34 @@ dialog.detail[open] {
   gap: var(--s4);
   margin: 0 0 var(--s5);
 }
+.d-id {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  min-width: 0;
+}
+.d-photo {
+  flex: none;
+  width: 132px;
+  height: 165px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: var(--r-md);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--shadow);
+}
+[data-skin="pixel"] .d-photo {
+  border-radius: 0;
+}
+@media (max-width: 640px) {
+  .d-photo {
+    width: 88px;
+    height: 110px;
+  }
+  .d-id {
+    gap: var(--s4);
+  }
+}
 .d-top h2 {
   font: 700 calc(2.25rem * var(--ds) + 0.3rem)/1.1 var(--display);
   margin: var(--s2) 0 var(--s1);

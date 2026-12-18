@@ -170,34 +170,6 @@ html.vt-nav::view-transition-new(root) {
   background: #f7d04a;
   color: var(--ink);
 }
-.back {
-  position: absolute;
-  top: var(--s4);
-  left: var(--s4);
-  z-index: 5;
-  height: 52px;
-  padding: 0 var(--s5) 0 var(--s4);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  border-radius: var(--pill);
-  background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: var(--bw) solid var(--line);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-  text-decoration: none;
-  font: 600 0.9375rem/1 var(--body);
-  transition: transform 0.25s var(--spring);
-}
-.back:hover {
-  transform: scale(1.04);
-}
-.back b {
-  font: 700 calc(1rem * var(--ds) + 0.2rem)/1 var(--display);
-  color: var(--accent);
-}
 .hudb {
   position: absolute;
   left: 0;
@@ -294,9 +266,6 @@ html.vt-nav::view-transition-new(root) {
   }
   .g-msg {
     padding: var(--s3) var(--s3) var(--s3) var(--s4);
-  }
-  .back span {
-    display: none;
   }
   .hudb {
     flex-direction: column;

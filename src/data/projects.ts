@@ -79,7 +79,11 @@ export const PROJECTS: Record<ProjectId, Project> = {
   },
 };
 
+export function assetUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}${path}`;
+}
+
 /** As telas ficam em `public/img/<id>-<n>.webp`, numeradas a partir de 1. */
 export function shotUrl(id: ProjectId, index: number): string {
-  return `${import.meta.env.BASE_URL}img/${id}-${index + 1}.webp`;
+  return assetUrl(`img/${id}-${index + 1}.webp`);
 }
